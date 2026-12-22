@@ -128,7 +128,7 @@ By default F1 controls brightness and fn+F1 sends the real F1 key: that is what 
 ./build_app.sh --install  # builds it and also copies the app to the Applications folder
 ```
 
-The script uses PyInstaller to build a standalone app with its own icon and a local (ad-hoc) signature, then packs it into a disk image with an Applications shortcut, so it can be installed by dragging. The version number is set in [appinfo.py](appinfo.py).
+The script uses PyInstaller to build a standalone app with its own icon and a local (ad-hoc) signature, then packs it into a disk image with an Applications shortcut, so it can be installed by dragging. The disk image window has a background picture with the app, an arrow and the Applications folder ([packaging/make_dmg.sh](packaging/make_dmg.sh)); Finder arranges it during the build, so the first time macOS asks whether the terminal may control Finder: allow it. The version number is set in [appinfo.py](appinfo.py).
 
 The two screenshots at the top of this README are generated from the real editor: `.venv/bin/python packaging/make_showcase.py --theme book` makes the book chapter, without `--theme` you get the dashboard.
 
@@ -152,7 +152,7 @@ The two screenshots at the top of this README are generated from the real editor
 | [settings.py](settings.py) | saved user settings (default save folder) |
 | [settings_dialog.py](settings_dialog.py) | the Settings window |
 | [build_app.sh](build_app.sh) | builds BeneScreen.app and packs it into a .dmg |
-| [packaging/](packaging/) | PyInstaller spec, the app icon exporter and the README screenshot generator |
+| [packaging/](packaging/) | PyInstaller spec, the app icon exporter, the README screenshot generator and the disk image window design |
 | [BeneScreen.command](BeneScreen.command) | start with a double-click |
 
 © Benedek Sebők

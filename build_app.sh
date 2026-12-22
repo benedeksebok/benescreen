@@ -25,14 +25,8 @@ echo "› Building the app…"
 codesign --force --deep --sign - "dist/${APP_NAME}.app"
 
 echo "› Building the disk image…"
-STAGING=build/dmg
-rm -rf "$STAGING" "$DMG"
-mkdir -p "$STAGING"
-cp -R "dist/${APP_NAME}.app" "$STAGING/"
-ln -s /Applications "$STAGING/Applications"
-hdiutil create -quiet -volname "$APP_NAME" -srcfolder "$STAGING" \
-  -fs HFS+ -format UDZO -ov "$DMG"
-rm -rf "$STAGING"
+# The window gets a background picture with the app, an arrow and the Applications shortcut.
+packaging/make_dmg.sh "dist/${APP_NAME}.app" "$DMG" "$APP_NAME" "Screenshot and annotation tool for macOS"
 
 echo "✓ Done: $(pwd)/$DMG"
 
