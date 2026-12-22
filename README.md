@@ -7,7 +7,7 @@ Screenshot and annotation tool for macOS.
 
 Press **fn+F1** and select an area with the mouse. The image goes **straight to the clipboard**, and an editor opens where you can mark it up with arrows, frames, numbered step markers, a highlighter and text, or hide sensitive data by pixelating it.
 
-![The BeneScreen editor window on a book chapter in proof: a struck-out repeated word, a circled typo, a highlighted sentence, a boxed paragraph, a freehand caret for a missing comma, numbered margin notes and a pixelated chapter title in the table of contents](screenshots/BeneScreen%20screenshot.png)
+![The BeneScreen editor window on a book chapter in proof: a struck-out repeated word, a circled typo, a highlighted sentence, a boxed paragraph, a freehand caret for a missing comma, numbered margin notes and a pixelated chapter title in the table of contents](screenshots/BeneScreen%20screenshot%2001.png)
 
 The same tools work just as well on a dashboard: point out the numbers that matter and hide personal data.
 
