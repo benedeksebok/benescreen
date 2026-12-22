@@ -78,7 +78,7 @@
 <noscript><p style="text-align:center">JavaScript is off: <a href="PRIVACY.md">read the policy as plain text</a>.</p></noscript>
 <script>
   // Just enough Markdown for this policy: # and ## headings, paragraphs (lines joined),
-  // [text](url) links and bare https:// links. Everything else is shown as plain text.
+  // [text](url) links, bare https:// links and e-mail addresses. Everything else is shown as plain text.
   function escapeHtml(s) {
     return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
@@ -86,6 +86,7 @@
     s = escapeHtml(s);
     s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2">$1</a>');
     s = s.replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2">$2</a>');
+    s = s.replace(/(^|[\s(])([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g, '$1<a href="mailto:$2">$2</a>');
     return s;
   }
   function render(markdown) {
