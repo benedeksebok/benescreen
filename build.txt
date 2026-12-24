@@ -2,4 +2,6 @@ python3 benescreen.py
 
 .venv/bin/python3 benescreen.py --once
 
+./build_app.sh
+
 ./build_app.sh --install

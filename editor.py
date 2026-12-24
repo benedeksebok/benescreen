@@ -142,6 +142,19 @@ def make_pen(color: QColor, width: float) -> QPen:
 # --------------------------------------------------------------------------- items
 
 
+def on_white(image: QImage) -> QImage:
+    """The image on a white background, without transparency."""
+    result = QImage(image.size(), QImage.Format.Format_RGB32)
+    result.fill(Qt.GlobalColor.white)
+    painter = QPainter(result)
+    painter.drawImage(result.rect(), image)
+    painter.end()
+    result.setDotsPerMeterX(image.dotsPerMeterX())
+    result.setDotsPerMeterY(image.dotsPerMeterY())
+    result.setColorSpace(image.colorSpace())
+    return result
+
+
 class ArrowItem(QGraphicsItem):
     """An arrow, or with head=False a plain straight line."""
 
@@ -377,7 +390,14 @@ class PixelateItem(QGraphicsRectItem):
             blocks, scene_target = data
             painter.save()
             painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform, False)
-            painter.drawImage(self.mapRectFromScene(scene_target), blocks)
+            target = self.mapRectFromScene(scene_target)
+            # A window capture has a see-through shadow, so blocks at the window's edge are see-through too.
+            # They must replace the picture, not cover it, or the hidden text would show through them.
+            if widget is None:  # drawn into the output image (render_image), which keeps the transparency
+                painter.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
+            else:  # on screen the canvas is behind the picture
+                painter.fillRect(target, QColor(CANVAS_COLOR))
+            painter.drawImage(target, blocks)
             painter.restore()
         if self.isSelected():
             pen = QPen(QColor(30, 136, 229), 1, Qt.PenStyle.DashLine)
@@ -877,21 +897,26 @@ class EditorWindow(QMainWindow):
     # ---- output
 
     def render_image(self) -> QImage:
-        """The screenshot with all annotations, at the original pixel resolution."""
+        """The screenshot with all annotations, at the original pixel resolution.
+
+        The see-through parts of a window capture (its shadow and rounded corners) stay see-through.
+        """
         self.scene.setFocusItem(None, Qt.FocusReason.OtherFocusReason)
         selected = self.scene.selectedItems()
         self.scene.clearSelection()
         result = QImage(self.image.size(), QImage.Format.Format_ARGB32_Premultiplied)
-        result.fill(Qt.GlobalColor.white)
+        result.fill(Qt.GlobalColor.transparent)
         painter = QPainter(result)
         painter.setRenderHints(QPainter.RenderHint.Antialiasing | QPainter.RenderHint.SmoothPixmapTransform)
         self.scene.render(painter, QRectF(result.rect()), self.background.boundingRect())
         painter.end()
         for item in selected:
             item.setSelected(True)
-        result = result.convertToFormat(QImage.Format.Format_RGB32)
+        if not self.background.pixmap().hasAlphaChannel():  # area and whole-screen captures: no alpha needed
+            result = result.convertToFormat(QImage.Format.Format_RGB32)
         result.setDotsPerMeterX(self.image.dotsPerMeterX())
         result.setDotsPerMeterY(self.image.dotsPerMeterY())
+        result.setColorSpace(self.image.colorSpace())  # the display's profile, so the colours stay the same
         return result
 
     def copy_to_clipboard(self) -> None:
@@ -915,7 +940,10 @@ class EditorWindow(QMainWindow):
             return False
         if Path(path).suffix.lower() not in (".png", ".jpg", ".jpeg"):
             path += ".jpg" if selected_filter.startswith("JPEG") else ".png"
-        if not self.render_image().save(path, quality=95):
+        image = self.render_image()
+        if Path(path).suffix.lower() != ".png":
+            image = on_white(image)  # JPEG has no transparency
+        if not image.save(path, quality=95):
             QMessageBox.warning(self, "Save", f"Could not save to:\n{path}")
             return False
         self.undo_stack.setClean()
