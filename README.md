@@ -37,7 +37,8 @@ The same tools work just as well on a dashboard: point out the numbers that matt
 
 ## Requirements
 
-- macOS 12 or later (macOS 13 for Open at Login)
+- macOS 14.4 or later
+- Apple silicon for the downloadable BeneScreen.dmg
 - Python 3 (tested with 3.14)
 - Dependencies: PySide6 and PyObjC (Quartz, ServiceManagement). See [requirements.txt](requirements.txt).
 
@@ -98,7 +99,7 @@ The hotkey starts working by itself a few seconds after the permission is grante
 
 **Color** and **width** are set in the top bar. If items are selected, the change applies to them too.
 
-**Pixelate** hides text for good, unlike a blur. If you drag the pixelate rectangle elsewhere, it always hides whatever is underneath it.
+**Pixelate** covers text with blocks. Small blocks can sometimes be reversed to recover the text, so choose a larger width for sensitive data. If you drag the pixelate rectangle elsewhere, it always hides whatever is underneath it.
 
 ### Keyboard shortcuts
 

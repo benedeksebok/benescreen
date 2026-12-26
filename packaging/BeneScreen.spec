@@ -39,7 +39,7 @@ app = BUNDLE(
         "CFBundleShortVersionString": VERSION,
         "CFBundleVersion": VERSION,
         "LSUIElement": True,  # starts without a Dock icon; benescreen.py shows it while an editor is open
-        "LSMinimumSystemVersion": "12.0",
+        "LSMinimumSystemVersion": "14.4",  # the bundled Qt needs it
         "NSHighResolutionCapable": True,
         "NSHumanReadableCopyright": COPYRIGHT,
     },

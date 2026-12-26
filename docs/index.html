@@ -2,11 +2,138 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BeneScreen</title>
-<meta http-equiv="refresh" content="0; url=privacy.html">
-<link rel="canonical" href="privacy.html">
+<meta name="description" content="BeneScreen is a screenshot tool for macOS. Select part of the screen, mark it up with arrows, notes and numbered steps, and paste it anywhere.">
+<meta name="theme-color" content="#a62b27">
+<meta property="og:title" content="BeneScreen">
+<meta property="og:description" content="Take a screenshot, mark it up and paste it anywhere.">
+<meta property="og:image" content="https://benedeksebok.github.io/benescreen/images/share.jpg">
+<link rel="icon" href="images/icon.png">
+<link rel="stylesheet" href="style.css">
 </head>
-<body>
-<p><a href="privacy.html">BeneScreen Privacy Policy</a></p>
+<body id="top">
+<header class="bar"><div class="dots">
+  <nav aria-label="Page">
+    <a class="logo" href="#top"><img src="images/icon.png" alt="" width="40" height="40">BeneScreen</a>
+    <a href="#capture">Capture</a><a href="#tools">Tools</a><a href="#hide">Pixelate</a><a href="#more">Features</a><a href="#shortcuts">Shortcuts</a><a href="#download">Download</a>
+  </nav>
+</div></header>
+
+<div class="band dots top">
+  <div class="intro">
+    <div>
+      <h1>BeneScreen</h1>
+      <p>Screenshots that get to the point. Select part of the screen, mark what matters, and paste it into your message or document.</p>
+    </div>
+    <p class="get"><a class="btn" href="https://github.com/benedeksebok/benescreen/releases/download/v1.1.0/BeneScreen.dmg">Download for Mac</a></p>
+  </div>
+</div>
+
+<main>
+<section class="views dots" aria-label="Three marked-up screenshots in BeneScreen">
+  <input type="radio" name="view" id="proof" checked>
+  <input type="radio" name="view" id="report">
+  <input type="radio" name="view" id="photo">
+  <div class="dock">
+    <div class="tabs"><label for="proof">Proof</label><label for="report">Report</label><label for="photo">Photo</label></div>
+    <div class="notes"><p class="proof">Send corrections that need no explaining.</p><p class="report">Point at the number everyone should look at.</p><p class="photo">Draw the route on the view itself.</p></div>
+  </div>
+  <div class="stage">
+    <img class="proof" src="images/proof.webp" alt="The editor with a book page: a word struck out, a typo circled, a highlighted sentence and numbered notes in the margin" width="2128" height="1452" fetchpriority="high">
+    <img class="report" src="images/report.webp" alt="BeneScreen editor with a sample report: an arrow and frame on the best month, numbered markers and pixelated account data" width="2128" height="1452">
+    <img class="photo" src="images/photo.webp" alt="The editor with a photo of a mountain lake: a hand-drawn route with three numbered stops and a circled tree" width="2128" height="1452">
+  </div>
+</section>
+
+<section class="band" id="capture">
+  <h2>From screen to message in three steps</h2>
+  <ol class="steps">
+    <li><h3>Press fn+F1</h3><p>It works from any app. BeneScreen waits in the menu bar until you need it.</p></li>
+    <li><h3>Drag over an area</h3><p>Or press Space and click to capture a whole window. Esc cancels.</p></li>
+    <li><h3>Paste it, or mark it up</h3><p>The picture is already on the clipboard, and the editor is open. When you’re done drawing, ⌘C copies the marked-up version.</p></li>
+  </ol>
+</section>
+
+<section class="band dots" id="tools">
+  <h2>Nine tools, one key each</h2>
+  <p class="lead">Changed your mind? Press V to move, recolor or delete anything you’ve drawn.</p>
+  <ul class="tools">
+    <li><kbd>A</kbd><h3>Arrow</h3><p>Hold ⇧ to keep it straight or at 45°.</p></li>
+    <li><kbd>L</kbd><h3>Line</h3><p>For underlining and striking out.</p></li>
+    <li><kbd>R</kbd><h3>Rectangle</h3><p>Hold ⇧ for a square.</p></li>
+    <li><kbd>E</kbd><h3>Ellipse</h3><p>Hold ⇧ for a circle.</p></li>
+    <li><kbd>P</kbd><h3>Pen</h3><p>Draw freehand.</p></li>
+    <li><kbd>H</kbd><h3>Highlighter</h3><p>The text underneath stays readable.</p></li>
+    <li><kbd>T</kbd><h3>Text</h3><p>Click and type. Double-click to edit it later.</p></li>
+    <li><kbd>N</kbd><h3>Step marker</h3><p>Every click adds the next number.</p></li>
+    <li><kbd>X</kbd><h3>Pixelate</h3><p>Covers private details with blocks.</p></li>
+  </ul>
+</section>
+
+<section class="band" id="hide">
+  <div class="panels">
+    <div><h2>Share the screen, not the details</h2><p>Drag Pixelate over an email address, a card number or a name. A larger width gives bigger blocks.</p><p>The first picture on the clipboard is the plain one, so press ⌘C again before you paste.</p></div>
+    <figure><img src="images/before.webp" alt="Sample account form with an email address, card number and API key in plain view" width="632" height="672" loading="lazy"><figcaption><b>Before</b></figcaption></figure>
+    <figure><img src="images/after.webp" alt="The same form with the three values pixelated" width="632" height="672" loading="lazy"><figcaption><b>After</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="band dots" id="more">
+  <h2>Small things that help</h2>
+  <dl>
+    <div><dt>Sharp on Retina</dt><dd>Captures keep their full resolution, and paste at the right size.</dd></div>
+    <div><dt>Every display</dt><dd>Take screenshots on any screen connected to your Mac.</dd></div>
+    <div><dt>Your colors</dt><dd>Seven presets, or any color you pick, in six widths.</dd></div>
+    <div><dt>Undo and redo</dt><dd>Step back through your drawing with ⌘Z.</dd></div>
+    <div><dt>Zoom</dt><dd>Fit the picture to the window, or get close for fine work.</dd></div>
+    <div><dt>PNG or JPEG</dt><dd>Save a file with ⌘S, in the folder you chose in Settings.</dd></div>
+    <div><dt>Out of the way</dt><dd>The Dock icon shows only while an editor is open.</dd></div>
+    <div><dt>Open at Login</dt><dd>Turn it on in the menu, and fn+F1 is always ready.</dd></div>
+  </dl>
+</section>
+
+<section class="band" id="shortcuts">
+  <h2>Shortcuts</h2>
+  <div class="two">
+    <dl class="keys">
+      <div><dt><kbd>fn+F1</kbd></dt><dd>Screenshot</dd></div>
+      <div><dt><kbd>V</kbd></dt><dd>Select, move</dd></div>
+      <div><dt><kbd>⌘C</kbd></dt><dd>Copy</dd></div>
+      <div><dt><kbd>⌘S</kbd></dt><dd>Save</dd></div>
+      <div><dt><kbd>⌘Z</kbd></dt><dd>Undo</dd></div>
+      <div><dt><kbd>⇧⌘Z</kbd></dt><dd>Redo</dd></div>
+      <div><dt><kbd>⌘+</kbd></dt><dd>Zoom in</dd></div>
+      <div><dt><kbd>⌘−</kbd></dt><dd>Zoom out</dd></div>
+      <div><dt><kbd>⌘0</kbd></dt><dd>Actual size</dd></div>
+      <div><dt><kbd>⌘9</kbd></dt><dd>Fit to window</dd></div>
+      <div><dt><kbd>⌘A</kbd></dt><dd>Select all</dd></div>
+      <div><dt><kbd>⌘W</kbd></dt><dd>Close</dd></div>
+    </dl>
+    <div class="facts">
+      <p>If your F keys are set as standard function keys, F1 alone takes the screenshot.</p>
+      <p>Close an editor with unsaved drawings and BeneScreen asks first, so nothing gets lost.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band dots" id="download">
+  <h2>Download BeneScreen</h2>
+  <div class="two files">
+    <div><h3>Mac</h3><p>For Apple silicon and macOS 14.4 or later. Open the file and drag BeneScreen to Applications.</p><a class="btn" href="https://github.com/benedeksebok/benescreen/releases/download/v1.1.0/BeneScreen.dmg">Download for Mac</a></div>
+    <div><h3>First start</h3><p>Your Mac may warn you, because the app isn’t signed with an Apple developer certificate. Allow it under System Settings, Privacy &amp; Security.</p><p>macOS also asks for two permissions: Input Monitoring for fn+F1, and Screen Recording for the screenshots. Start BeneScreen again after you allow the second one.</p></div>
+  </div>
+</section>
+</main>
+
+<footer class="band"><p>BeneScreen</p><p><a href="privacy.html">Privacy policy</a></p><p>© Benedek Sebők</p></footer>
+<a class="up" href="#top" aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg></a>
+<script>
+{ // the header gets thinner on scroll; further down the "back to top" button appears
+  const bar = document.querySelector('.bar'), up = document.querySelector('.up');
+  const thin = () => { bar.classList.toggle('thin', scrollY > 24); up.classList.toggle('on', scrollY > innerHeight * .6); };
+  addEventListener('scroll', thin, { passive: true }); thin();
+}
+</script>
 </body>
 </html>
