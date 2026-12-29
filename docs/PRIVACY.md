@@ -1,5 +1,6 @@
 # BeneScreen Privacy Policy
 
+Last updated: 22 December 2026
 
 BeneScreen is a screenshot and annotation app for macOS.
 

@@ -5,3 +5,9 @@ python3 benescreen.py
 ./build_app.sh
 
 ./build_app.sh --install
+
+# Source package for the GitHub repository (output: dist/BeneScreen-GitHub.zip):
+mkdir -p dist && rm -f dist/BeneScreen-GitHub.zip && zip -rqX dist/BeneScreen-GitHub.zip README.md build.txt requirements.txt build_app.sh BeneScreen.command *.py docs packaging screenshots -x "*.DS_Store" "*__pycache__*"
+
+Unzip it and upload the contents.
+A new folder or non-Python file in the project root must also be added to the zip line.

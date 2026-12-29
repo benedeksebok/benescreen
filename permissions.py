@@ -1,11 +1,11 @@
-"""macOS privacy permission helpers (Input Monitoring, Screen Recording)."""
-from __future__ import annotations
+"""The Screen Recording permission: the only one the app needs.
 
-import subprocess
+The hotkey uses the system's hot key service, so Input Monitoring is not needed.
+"""
+from __future__ import annotations
 
 import Quartz
 
-INPUT_MONITORING_URL = "x-apple.systempreferences:com.apple.preference.security?Privacy_ListenEvent"
 SCREEN_RECORDING_URL = "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture"
 
 
@@ -19,21 +19,17 @@ def _call(name: str, default: bool = True) -> bool:
         return default
 
 
-def has_input_monitoring() -> bool:
-    return _call("CGPreflightListenEventAccess")
-
-
-def request_input_monitoring() -> bool:
-    return _call("CGRequestListenEventAccess")
-
-
 def has_screen_recording() -> bool:
     return _call("CGPreflightScreenCaptureAccess")
 
 
 def request_screen_recording() -> bool:
+    """Shows macOS's own permission prompt (only the first time); returns whether access is granted."""
     return _call("CGRequestScreenCaptureAccess")
 
 
-def open_settings(url: str) -> None:
-    subprocess.Popen(["/usr/bin/open", url])
+def open_settings(url: str = SCREEN_RECORDING_URL) -> None:
+    """Opens System Settings at the given pane."""
+    from AppKit import NSURL, NSWorkspace
+
+    NSWorkspace.sharedWorkspace().openURL_(NSURL.URLWithString_(url))

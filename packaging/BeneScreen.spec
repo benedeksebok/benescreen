@@ -9,7 +9,7 @@ from appinfo import APP_NAME, COPYRIGHT, VERSION  # noqa: E402
 a = Analysis(
     [os.path.join(ROOT, "benescreen.py")],
     pathex=[ROOT],
-    hiddenimports=["AppKit", "Foundation", "Quartz", "ServiceManagement", "objc"],
+    hiddenimports=["AppKit", "Foundation", "Quartz", "ScreenCaptureKit", "ServiceManagement", "objc"],
     excludes=["tkinter", "PySide6.QtNetwork", "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtWebEngineCore"],
     noarchive=False,
 )
