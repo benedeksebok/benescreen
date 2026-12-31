@@ -36,8 +36,8 @@ from settings_dialog import SettingsDialog
 HOTKEY_LABEL = "fn+F1"
 
 
-def set_dock_icon_visible(visible: bool) -> None:
-    """Switch between a regular app (Dock icon, ⌘Tab) and a menu bar only app."""
+def set_dock_icon_visible(visible: bool) -> bool:
+    """Switch between a regular app (Dock icon, ⌘Tab) and a menu bar only app. True if it changed."""
     try:
         from AppKit import (
             NSApplication,
@@ -49,15 +49,33 @@ def set_dock_icon_visible(visible: bool) -> None:
         app = NSApplication.sharedApplication()
         policy = NSApplicationActivationPolicyRegular if visible else NSApplicationActivationPolicyAccessory
         if app.activationPolicy() == policy:
-            return
+            return False
         app.setActivationPolicy_(policy)
         if visible and not getattr(sys, "frozen", False):
             # Run from source the Dock would show Python's icon; use ours if it has been built.
             icon = NSImage.alloc().initWithContentsOfFile_(str(Path(__file__).parent / "build" / f"{APP_NAME}.icns"))
             if icon is not None:
                 app.setApplicationIconImage_(icon)
+        return True
     except Exception as exc:
         print(f"{APP_NAME}: Dock icon error: {exc}")
+        return False
+
+
+def activate_dock() -> bool:
+    """Make the Dock the active app for a moment, so that BeneScreen can be activated anew.
+
+    An app that is already active when it gets its Dock icon does not get the menu bar: its menus are shown
+    but do not open. macOS hands the menu bar over only when the app becomes active again.
+    """
+    try:
+        from AppKit import NSRunningApplication
+
+        dock = NSRunningApplication.runningApplicationsWithBundleIdentifier_("com.apple.dock")
+        return bool(dock) and bool(dock[0].activateWithOptions_(0))
+    except Exception as exc:
+        print(f"{APP_NAME}: menu bar error: {exc}")
+        return False
 
 
 def bring_to_front(window) -> None:
@@ -325,8 +343,16 @@ class BeneScreen(QObject):
         # Closed editors sit in reference cycles and hold full-size images: free them right away.
         editor.destroyed.connect(lambda *_: QTimer.singleShot(0, gc.collect))
         self._editors.append(editor)
-        set_dock_icon_visible(True)  # before activation, so the window gets the focus
-        bring_to_front(editor)
+        # The Dock icon comes before activation, so the window gets the focus.
+        if set_dock_icon_visible(True) and activate_dock():
+            editor.show()
+            QTimer.singleShot(150, lambda: self._focus_editor(editor))  # once the Dock is active
+        else:
+            bring_to_front(editor)
+
+    def _focus_editor(self, editor: EditorWindow) -> None:
+        if editor in self._editors:  # not closed in the meantime
+            bring_to_front(editor)
 
     def _editor_closed(self, editor: EditorWindow) -> None:
         if editor in self._editors:

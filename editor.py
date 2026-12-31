@@ -950,9 +950,11 @@ class EditorWindow(QMainWindow):
         if Path(path).suffix.lower() not in (".png", ".jpg", ".jpeg"):
             path += ".jpg" if selected_filter.startswith("JPEG") else ".png"
         image = self.render_image()
+        quality = -1  # PNG is lossless: Qt maps "quality" to compression there, and 95 means none at all
         if Path(path).suffix.lower() != ".png":
             image = on_white(image)  # JPEG has no transparency
-        if not image.save(path, quality=95):
+            quality = 95
+        if not image.save(path, quality=quality):
             QMessageBox.warning(self, "Save", f"Could not save to:\n{path}")
             return False
         self.undo_stack.setClean()
