@@ -76,6 +76,7 @@ PRESET_COLORS = [
     ("Black", "#000000"),
     ("White", "#ffffff"),
 ]
+HIGHLIGHT_COLOR = "#fdd835"  # the highlighter starts with the yellow preset
 WIDTHS = [2, 3, 4, 6, 8, 12]
 DEFAULT_WIDTH = 4
 
@@ -572,6 +573,8 @@ class EditorWindow(QMainWindow):
         self.image = image
         self.dpr = device_pixel_ratio or image_device_pixel_ratio(image)
         self.color = QColor(PRESET_COLORS[0][1])
+        # The highlighter has its own colour; this holds the one not in use (swapped in set_tool).
+        self._other_color = QColor(HIGHLIGHT_COLOR)
         self.width = DEFAULT_WIDTH
         self.tool = "arrow"
         self._fit_mode = False  # "Fit": keep fitting while the window is resized
@@ -736,6 +739,9 @@ class EditorWindow(QMainWindow):
     # ---- tools and style
 
     def set_tool(self, tool: str) -> None:
+        if (tool == "highlight") != (self.tool == "highlight"):
+            self.color, self._other_color = self._other_color, self.color
+            self._show_color()
         self.tool = tool
         self.tool_actions[tool].setChecked(True)
         self.canvas.set_tool(tool)
@@ -744,18 +750,21 @@ class EditorWindow(QMainWindow):
 
     def set_color(self, color: QColor) -> None:
         self.color = QColor(color)
-        self.custom_color_action.setIcon(icons.color_icon(self.color))
+        self._show_color()
         self._restyle_selection()
+
+    def _show_color(self) -> None:
+        """Show the current colour in the top bar; a custom colour leaves every preset unchecked."""
+        self.custom_color_action.setIcon(icons.color_icon(self.color))
+        self.color_buttons.setExclusive(False)
+        for button, (_, value) in zip(self.color_buttons.buttons(), PRESET_COLORS):
+            button.setChecked(self.color == QColor(value))
+        self.color_buttons.setExclusive(True)
 
     def pick_custom_color(self) -> None:
         color = QColorDialog.getColor(self.color, self, "Choose Color")
-        if not color.isValid():
-            return
-        self.color_buttons.setExclusive(False)
-        for button in self.color_buttons.buttons():
-            button.setChecked(False)
-        self.color_buttons.setExclusive(True)
-        self.set_color(color)
+        if color.isValid():
+            self.set_color(color)
 
     def set_width(self, width: int) -> None:
         self.width = width
