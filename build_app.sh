@@ -21,8 +21,19 @@ echo "› Building the app…"
 .venv/bin/pyinstaller --noconfirm --clean --log-level WARN \
   --distpath dist --workpath build/pyinstaller packaging/BeneScreen.spec
 
-# Ad-hoc signature for the whole bundle, so macOS can remember its permissions.
-codesign --force --deep --sign - "dist/${APP_NAME}.app"
+# A stable signature: macOS ties the Screen Recording permission to it. An ad hoc signature changes with
+# every build, so the permission would be lost each time, although it still looks switched on.
+# Any code signing certificate in the Keychain works, even a self-signed one
+# (Keychain Access › Certificate Assistant › Create a Certificate…, type: Code Signing).
+# Use another one with SIGN_IDENTITY="…". Without a certificate the app is signed ad hoc.
+IDENTITY="${SIGN_IDENTITY:-BeneView Local Signing}"
+if ! security find-identity -v -p codesigning | grep -qF "\"$IDENTITY\""; then
+  [[ -z "${SIGN_IDENTITY:-}" ]] || { echo "Certificate not in the Keychain: $IDENTITY" >&2; exit 1; }
+  IDENTITY="-"
+  echo "  ! No code signing certificate: ad hoc signature, macOS asks for the permission again after every build."
+fi
+codesign --force --deep --sign "$IDENTITY" "dist/${APP_NAME}.app"
+codesign --verify --deep --strict "dist/${APP_NAME}.app"
 
 echo "› Building the disk image…"
 # The window gets a background picture with the app, an arrow and the Applications shortcut.

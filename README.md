@@ -130,13 +130,14 @@ By default F1 controls brightness and fn+F1 sends the real F1 key: that is what 
 ./build_app.sh --install  # builds it and also copies the app to the Applications folder
 ```
 
-The script uses PyInstaller to build a standalone app with its own icon and a local (ad-hoc) signature, then packs it into a disk image with an Applications shortcut, so it can be installed by dragging. The disk image window has a background picture with the app, an arrow and the Applications folder ([packaging/make_dmg.sh](packaging/make_dmg.sh)); Finder arranges it during the build, so the first time macOS asks whether the terminal may control Finder: allow it. The version number is set in [appinfo.py](appinfo.py).
+The script uses PyInstaller to build a standalone app with its own icon and a local signature, then packs it into a disk image with an Applications shortcut, so it can be installed by dragging. The disk image window has a background picture with the app, an arrow and the Applications folder ([packaging/make_dmg.sh](packaging/make_dmg.sh)); Finder arranges it during the build, so the first time macOS asks whether the terminal may control Finder: allow it. The version number is set in [appinfo.py](appinfo.py).
 
 The two screenshots at the top of this README are generated from the real editor: `.venv/bin/python packaging/make_showcase.py --theme book` makes the book chapter, without `--theme` you get the dashboard.
 
 - The app runs as a **menu bar app**; it only has a Dock icon while an editor window is open. No Terminal needed.
 - **Open at Login:** toggle it in the menu bar icon's menu. It uses macOS Login Items, so it is only available in BeneScreen.app.
-- **After a rebuild** macOS treats it as a new app, so the permission has to be granted again. Remove the old BeneScreen entry in Settings (−), then allow it again.
+- **Signature:** macOS ties the permission to the app's signature. The script signs with the certificate `BeneView Local Signing` from the Keychain, or with another one set as `SIGN_IDENTITY="…"`, so the permission survives rebuilds. A self-signed code signing certificate is enough (Keychain Access › Certificate Assistant › Create a Certificate…).
+- **Without a certificate** the app is signed ad hoc, and after every rebuild macOS treats it as a new app, even though the permission still looks switched on. Remove the old BeneScreen entry in Settings (−), then allow it again.
 - **On another Mac**, open it the first time with right-click › Open. The app has no Apple developer certificate.
 
 ## Project layout
