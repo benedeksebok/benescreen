@@ -19,7 +19,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, Qt, QTimer
 from PySide6.QtGui import QAction, QImage
-from PySide6.QtWidgets import QApplication, QMenu, QMenuBar, QMessageBox, QSystemTrayIcon
+from PySide6.QtWidgets import QApplication, QDialog, QMenu, QMenuBar, QMessageBox, QSystemTrayIcon
 
 from appinfo import APP_NAME, COPYRIGHT, VERSION
 
@@ -98,6 +98,19 @@ def bring_to_front(window) -> None:
     window.activateWindow()
 
 
+def modal_window_open() -> bool:
+    """Whether a dialog that has to be answered first (e.g. Save) is open: no other window gets input until then."""
+    if QApplication.activeModalWidget() is not None:
+        return True
+    try:
+        from AppKit import NSApplication
+
+        return NSApplication.sharedApplication().modalWindow() is not None
+    except Exception as exc:
+        print(f"{APP_NAME}: modal window check error: {exc}")
+        return False
+
+
 class BeneScreen(QObject):
     def __init__(self, app: QApplication, once: bool = False):
         super().__init__()
@@ -108,7 +121,7 @@ class BeneScreen(QObject):
         self._editors: list[EditorWindow] = []
         self.tray: QSystemTrayIcon | None = None
         self.hotkey: GlobalHotkey | None = None
-        self._settings_dialog: SettingsDialog | None = None
+        self._dialogs: dict[str, QDialog] = {}  # open About, How to Use and Settings windows
         app.applicationStateChanged.connect(self._app_state_changed)
 
         if once:
@@ -197,6 +210,11 @@ class BeneScreen(QObject):
 
     def capture(self) -> None:
         if self._busy or self._session is not None:
+            return
+        if modal_window_open():
+            # The selection would cover the whole screen without getting any clicks or keys, not even Esc.
+            QApplication.beep()
+            self._notify("Screenshot not taken", f"Close the open {APP_NAME} dialog first, then try again.")
             return
         if not permissions.has_screen_recording() and not settings.screen_permission_requested():
             # The very first time: macOS shows its own prompt and adds BeneScreen to the list in
@@ -296,9 +314,23 @@ class BeneScreen(QObject):
         bring_to_front(box)
         box.exec()
 
+    def _show_dialog(self, name: str, create) -> None:
+        """Show a window that does not block the others, so that it can be in a screenshot too. One of each kind."""
+        dialog = self._dialogs.get(name)
+        if dialog is None:
+            dialog = create()
+            dialog.setWindowModality(Qt.WindowModality.NonModal)
+            dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dialog.finished.connect(lambda _result: self._dialogs.pop(name, None))
+            self._dialogs[name] = dialog
+        bring_to_front(dialog)
+
     def show_welcome(self) -> None:
         """First-launch window: a menu bar app has no window, so this tells where it is and how to use it."""
         settings.set_welcome_shown()
+        self._show_dialog("welcome", self._welcome_box)
+
+    def _welcome_box(self) -> QMessageBox:
         box = QMessageBox()
         box.setWindowTitle(f"Welcome to {APP_NAME}")
         box.setIconPixmap(icons.app_icon_pixmap(96))
@@ -312,30 +344,23 @@ class BeneScreen(QObject):
         )
         take = box.addButton("Take Screenshot", QMessageBox.ButtonRole.AcceptRole)
         box.addButton("OK", QMessageBox.ButtonRole.RejectRole)
-        bring_to_front(box)
-        box.exec()
-        if box.clickedButton() is take:
-            QTimer.singleShot(200, self.capture)  # let the window disappear first
+        take.clicked.connect(lambda: QTimer.singleShot(200, self.capture))  # let the window disappear first
+        return box
 
     def show_about(self) -> None:
+        self._show_dialog("about", self._about_box)
+
+    def _about_box(self) -> QMessageBox:
         box = QMessageBox()
         box.setWindowTitle(f"About {APP_NAME}")
         box.setIconPixmap(icons.app_icon_pixmap(96))
         box.setText(f"<h3>{APP_NAME}</h3>Version {VERSION}")
         box.setInformativeText(f"Screenshot and annotation tool for macOS.<br><br>{COPYRIGHT}")
         box.addButton("OK", QMessageBox.ButtonRole.AcceptRole)
-        bring_to_front(box)
-        box.exec()
+        return box
 
     def show_settings(self) -> None:
-        if self._settings_dialog is not None:
-            bring_to_front(self._settings_dialog)
-            return
-        dialog = SettingsDialog()
-        self._settings_dialog = dialog
-        bring_to_front(dialog)
-        dialog.exec()
-        self._settings_dialog = None
+        self._show_dialog("settings", SettingsDialog)
 
     def open_editor(self, image: QImage) -> None:
         editor = EditorWindow(image)

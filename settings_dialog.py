@@ -23,7 +23,6 @@ class SettingsDialog(QDialog):
     def __init__(self, parent: QWidget | None = None):
         super().__init__(parent)
         self.setWindowTitle(f"{APP_NAME} Settings")
-        self.setModal(True)
         self.setMinimumWidth(520)
         self._folder = settings.save_folder()
 
